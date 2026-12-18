@@ -2,6 +2,9 @@
 
 Le numéro est visible dans Réglages → À propos. Il faut l'incrémenter (avec `VERSION` dans `sw.js`) à chaque modification de fichier servi.
 
+## 1.18.2
+- **Nouveautés ouvertes depuis Réglages : elles défilent de nouveau** (liste des versions et fiche de chaque nouveauté ; aussi « Position » ouverte depuis Réglages). Le blocage de la 1.18.1 regardait la dernière fenêtre ouverte dans l'ordre de la page (Réglages, placée après les autres) et non celle touchée : avec plusieurs fenêtres l'une sur l'autre, tout glissé était bloqué. Il prend maintenant la fenêtre sous le doigt (`closest("dialog[open]")`).
+
 ## 1.18.1
 - **Fiche ouverte, la liste ne bouge plus dessous** (iPhone) : un glissé sur une partie de la fenêtre qui ne défile pas (la petite carte, devenue fixe en 1.18.0, le titre…) faisait défiler la liste derrière. Tant qu'une fenêtre est ouverte (sauf l'écran d'ajout), un glissé ne fait défiler que la zone de la fenêtre qui peut défiler (`touchmove` empêché ailleurs, `scrollsWithin`), et la page est bloquée en CSS (`html:has(dialog[open]:not(#editor)) { overflow: hidden }`). Vaut pour toutes les fenêtres (fiche, Réglages, Légende, Nouveautés…).
 
