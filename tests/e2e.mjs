@@ -542,6 +542,32 @@ try {
   assert.match(await sheetTiles(), /openstreetmap/);
   await C.click("#close"); await C.waitForTimeout(200);
   ok("réglages → petite carte de la fiche : Satellite, Masquée puis Plan");
+  // Petite carte en plein écran, puis retour à la fiche (bouton « Retour », puis Échap)
+  await C.click("#nmap .mk"); await C.waitForTimeout(600);
+  const full = () => C.evaluate(() => document.querySelector("#sheet").classList.contains("map-full"));
+  assert.equal(await C.isVisible("#smapBack"), false);
+  await C.click("#smapOpen"); await C.waitForTimeout(200);
+  assert.equal(await full(), true);
+  assert.equal(await C.isVisible("#smapBack"), true);
+  assert.equal(await C.isVisible("#goWaze"), false);
+  assert.equal(await C.textContent("#smapName"), await C.textContent("#sheetName"));
+  const box = await C.$eval("#sheetMap", (m) => { const r = m.getBoundingClientRect(); return [r.width, r.height]; });
+  assert.deepEqual(box, await C.evaluate(() => [innerWidth, innerHeight]));
+  await C.click('#smapLayers [data-layer="sat"]'); await C.waitForTimeout(200);
+  assert.match(await sheetTiles(), /arcgisonline/);
+  await C.click("#smapBack"); await C.waitForTimeout(200);
+  assert.equal(await full(), false);
+  assert.equal(await C.isVisible("#sheet"), true);
+  assert.equal(await C.isVisible("#goWaze"), true);
+  await C.click("#smapOpen"); await C.waitForTimeout(200);
+  await C.keyboard.press("Escape"); await C.waitForTimeout(200);
+  assert.equal(await full(), false);
+  assert.equal(await C.isVisible("#sheet"), true);
+  await C.click("#close"); await C.waitForTimeout(200);
+  await C.click("#nmap .mk"); await C.waitForTimeout(600);
+  assert.match(await sheetTiles(), /openstreetmap/);   // le choix Satellite du plein écran n'a pas changé le réglage
+  await C.click("#close"); await C.waitForTimeout(200);
+  ok("petite carte : plein écran (Plan / Satellite), « Retour » ou Échap revient à la fiche");
   // Réglages → Applis de navigation (iPhone) : au moins un bouton reste, autre appli par son schéma
   await C.click("#openSettings");
   for (const app of ["waze", "gmaps", "plans"]) assert.equal(await C.isChecked(`#setApps [data-app="${app}"]`), true);

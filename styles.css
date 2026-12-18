@@ -230,6 +230,28 @@ mark { background: none; color: var(--sign); }
    s'additionnent et éclaircissent) : ici fusion normale, et chaque morceau déborde d'un pixel
    sur le suivant pour ne laisser aucun jour. (leaflet.css est chargé après : sélecteur plus précis.) */
 .sheet-map .leaflet-container img.leaflet-tile { mix-blend-mode: normal; width: 257px !important; height: 257px !important; }
+/* Toute la petite carte se touche pour l'agrandir ; le bouton visible est dans le coin */
+.smap-open { position: absolute; inset: 0; z-index: 500; display: flex; align-items: flex-start; justify-content: flex-end; padding: 8px; -webkit-tap-highlight-color: transparent; }
+.smap-open span {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--surface); color: var(--sign); box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.smap-open svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.smap-full { display: none !important; }
+#smapCenter circle + circle { fill: currentColor; }
+/* Plein écran : la fiche entière laisse la place à la carte ; « Retour » rend la fiche telle quelle */
+.sheet.map-full { inset: 0; height: 100%; max-width: none; }
+.sheet.map-full .sheet-body { height: 100%; max-height: none; padding: 0; border-radius: 0; overflow: hidden; }
+.sheet.map-full .sheet-body > :not(.sheet-map) { display: none !important; }
+.sheet.map-full .sheet-map { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; }
+.sheet.map-full .smap-open { display: none; }
+.sheet.map-full .smap-full { display: flex !important; }
+.sheet.map-full #smapCenter { display: grid !important; }
+.sheet.map-full .map-btn { top: calc(env(safe-area-inset-top) + 12px); height: 44px; padding: 0 14px 0 8px; font-size: 1.0625rem; }
+.sheet.map-full .map-btn svg { width: 22px; height: 22px; stroke-width: 2.6; }
+.sheet.map-full .map-layers { top: calc(env(safe-area-inset-top) + 12px); right: 12px; }
+.sheet.map-full .map-layers button { height: 38px; padding: 0 12px; }
+.sheet.map-full .leaflet-bottom { bottom: env(safe-area-inset-bottom); }
 .star { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); flex: none; margin: -6px -6px 0 0; }
 .star svg { width: 26px; height: 26px; }
 .star[aria-pressed="true"] { color: var(--star); }
@@ -739,7 +761,16 @@ body.map-view #install { display: none; }
 .nw-item small { margin-top: 2px; line-height: 1.3; }
 /* Correction : quelques mots, sans fiche (donc sans flèche) */
 .settings p.nw-fix { margin: 0; padding: 12px 2px; border-top: 1px solid var(--line); color: var(--ink); font-size: 1rem; line-height: 1.35; }
-@media (prefers-reduced-motion: reduce) { .art-pin.tap::after { animation: none; } }
+.art-expand {
+  position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 7px;
+  display: grid; place-items: center; background: var(--surface); color: var(--sign); box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.art-expand svg { width: 15px; height: 15px; stroke-width: 2.6; }
+.art-expand.tap::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 11px;
+  border: 2px solid var(--sign); opacity: 0; animation: art-tap 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .art-pin.tap::after, .art-expand.tap::after { animation: none; } }
 /* Plan ↔ Satellite (fiche « sheetlayer ») ; figé sur Satellite si les animations sont réduites */
 .news-art.is-sheetlayer { gap: 10px; }
 .art-layer { grid-template-columns: repeat(3, 1fr); }

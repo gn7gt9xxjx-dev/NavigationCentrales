@@ -474,28 +474,70 @@ function openSheet(p) {
 const sheetMapLayer = () => store.get("sheetMap", null) || store.get("mapLayer", "plan");
 
 const SheetMap = (() => {
-  let L = null, map = null, layers = null, marker = null, layerKey = "";
+  let L = null, map = null, layers = null, marker = null, layerKey = "", spot = null, scroll = 0;
+  const body = sheet.querySelector(".sheet-body");
+  // Petite carte : fixe (un balayage fait défiler la fiche, un toucher l'agrandit) ; plein écran : on la manipule
+  const HANDLERS = ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom", "boxZoom", "keyboard"];
+  const interactive = (on) => HANDLERS.forEach((h) => map[h]?.[on ? "enable" : "disable"]());
+
+  function setLayer(key) {
+    if (key === layerKey) return;
+    Object.entries(layers).forEach(([k, layer]) => (k === key ? layer.addTo(map) : layer.remove()));
+    layerKey = key;
+    $("#smapLayers").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.layer === key));
+  }
+  const center = () => map.setView([spot.lat, spot.lon], 15, { animate: false });
 
   async function show(p) {
     try { L = await loadLeaflet(); } catch { $("#sheetMap").hidden = true; return; }
     if (!sheet.open || state.current !== p) return;
     if (!map) {
-      map = L.map("smap", { zoomControl: false, attributionControl: true, scrollWheelZoom: false });
+      map = L.map("smap", { zoomControl: false, attributionControl: true });
       layers = tileLayers(L);
+      interactive(false);
     }
-    const chosen = sheetMapLayer(), key = chosen in layers ? chosen : "plan";
-    if (key !== layerKey) {
-      Object.entries(layers).forEach(([k, layer]) => (k === key ? layer.addTo(map) : layer.remove()));
-      layerKey = key;
-    }
+    spot = p;
+    const chosen = sheetMapLayer();
+    setLayer(chosen in layers ? chosen : "plan");
     map.invalidateSize();
-    map.setView([p.lat, p.lon], 15, { animate: false });
+    center();
     const icon = L.divIcon({ className: "mk", html: iconOf(p), iconSize: [30, 30], iconAnchor: [15, 15] });
     if (marker) marker.setLatLng([p.lat, p.lon]).setIcon(icon);
     else marker = L.marker([p.lat, p.lon], { icon, interactive: false }).addTo(map);
   }
 
-  return { show };
+  const isFull = () => sheet.classList.contains("map-full");
+  function open() {
+    if (!map || !spot || isFull()) return;
+    scroll = body.scrollTop;
+    $("#smapName").textContent = spot.n;
+    sheet.classList.add("map-full");
+    interactive(true);
+    map.invalidateSize({ pan: false });
+    center();
+    $("#smapBack").focus({ preventScroll: true });
+  }
+  // Retour à la fiche, à la même place, la petite carte recentrée sur la centrale
+  function close() {
+    if (!isFull()) return;
+    sheet.classList.remove("map-full");
+    interactive(false);
+    map.invalidateSize({ pan: false });
+    center();
+    body.scrollTop = scroll;
+    $("#smapOpen").focus({ preventScroll: true });
+  }
+
+  $("#smapOpen").addEventListener("click", open);
+  $("#smapBack").addEventListener("click", close);
+  $("#smapCenter").addEventListener("click", () => map && spot && map.setView([spot.lat, spot.lon], Math.max(map.getZoom(), 15)));
+  // Plan / Satellite : pour cette fiche seulement (le réglage de la petite carte ne change pas)
+  $("#smapLayers").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => setLayer(b.dataset.layer)));
+  // Échap, geste « retour » d'Android : revenir à la fiche, pas la fermer
+  sheet.addEventListener("cancel", (e) => { if (isFull()) { e.preventDefault(); close(); } });
+  sheet.addEventListener("close", () => { if (isFull()) { sheet.classList.remove("map-full"); interactive(false); } });
+
+  return { show, isFull };
 })();
 
 function closeSheet() { if (sheet.open) sheet.close(); }
@@ -1624,7 +1666,7 @@ const Editor = (() => {
 /* ===================== Version ===================== */
 
 // À incrémenter avec VERSION dans sw.js (voir CHANGELOG.md).
-const APP_VERSION = "1.17.3";
+const APP_VERSION = "1.18.0";
 
 async function renderVersion() {
   let cache = "";
@@ -1651,6 +1693,15 @@ const cmpVersion = (a, b) => {
 // `iphone: true` : seulement dans l'appli installée sur iPhone (présentée et listée).
 // `fixes` : corrections et changements sans fiche, en quelques mots (listés, jamais présentés).
 const NEWS = [
+  { v: "1.18.0", date: "18 décembre 2026", items: [
+    { art: "mapfull", title: "La petite carte en plein écran",
+      text: "Agrandissez la carte de la fiche pour voir les abords de la centrale, en plan ou en satellite.",
+      steps: [
+        "Dans la fiche d'une centrale, touchez la petite carte.",
+        "Déplacez-vous, zoomez, passez en « Satellite ». Le rond en bas recentre sur la centrale.",
+        "Touchez « Retour » pour revenir à la fiche.",
+      ] },
+  ] },
   { v: "1.17.3", date: "14 novembre 2026", fixes: [
     "Nouveautés : la version 1.17.2 est listée aussi dans Safari et sur Android.",
   ] },
@@ -1924,6 +1975,17 @@ const NEWS_ART = {
       <div class="art-minimap">
         <svg class="art-terrain" viewBox="0 0 300 80" preserveAspectRatio="none"><path class="river" d="M-5 60C60 40 100 70 150 44S240 10 305 22"/><path class="road" d="M60 -5 90 85"/></svg>
         <span class="art-pin" style="left:50%;top:50%">${iconOf(p)}</span>
+      </div></div>`;
+  },
+  // Toucher la petite carte de la fiche : elle passe en plein écran
+  mapfull: () => {
+    const p = { up: "UP Alpes", geh: "GEH Ecrins Vercors" };
+    return `<div class="art-sheet"><b>GRAND'MAISON</b>
+      <small class="art-group">${iconOf(p)}${groupLabel(p)}</small>
+      <div class="art-minimap">
+        <svg class="art-terrain" viewBox="0 0 300 80" preserveAspectRatio="none"><path class="river" d="M-5 60C60 40 100 70 150 44S240 10 305 22"/><path class="road" d="M60 -5 90 85"/></svg>
+        <span class="art-pin" style="left:50%;top:50%">${iconOf(p)}</span>
+        <span class="art-expand tap"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
       </div></div>`;
   },
   // Réglages → petite carte : le choix passe de Plan à Satellite, la carte suit
