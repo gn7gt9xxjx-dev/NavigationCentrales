@@ -110,8 +110,24 @@
 
       <p class="sheet-note" id="sheetNote" hidden></p>
 
-      <!-- Ouverte depuis la carte « Autour de moi » : l'emplacement de la centrale -->
-      <div class="sheet-map" id="sheetMap" hidden><div id="smap" class="map"></div></div>
+      <!-- Petite carte : l'emplacement de la centrale. La toucher : plein écran (Plan / Satellite, déplacer, zoomer), « Retour » revient à la fiche -->
+      <div class="sheet-map" id="sheetMap" hidden>
+        <div id="smap" class="map"></div>
+        <button type="button" class="smap-open" id="smapOpen" aria-label="Agrandir la carte">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span>
+        </button>
+        <button type="button" class="map-btn smap-full" id="smapBack">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Retour
+        </button>
+        <div class="map-layers smap-full" id="smapLayers" role="group" aria-label="Fond de carte">
+          <button type="button" data-layer="plan" aria-pressed="true">Plan</button>
+          <button type="button" data-layer="sat" aria-pressed="false">Satellite</button>
+        </div>
+        <button type="button" class="map-locate smap-full" id="smapCenter" aria-label="Recentrer sur la centrale">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+        </button>
+        <p class="map-pill smap-full" id="smapName"></p>
+      </div>
 
       <p class="offline-hint" id="offlineHint" hidden>
         Pas de réseau : Waze ne pourra pas calculer l'itinéraire. Plans et Google Maps fonctionnent si la zone a été téléchargée.

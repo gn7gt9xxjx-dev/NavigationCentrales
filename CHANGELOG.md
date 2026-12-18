@@ -2,6 +2,10 @@
 
 Le numéro est visible dans Réglages → À propos. Il faut l'incrémenter (avec `VERSION` dans `sw.js`) à chaque modification de fichier servi.
 
+## 1.18.0
+- **Petite carte de la fiche en plein écran** : la toucher (bouton dans son coin) l'agrandit à tout l'écran. On s'y déplace, on zoome, on passe de Plan à Satellite (pour cette fiche seulement : le réglage de la petite carte ne change pas) ; un bouton recentre sur la centrale, son nom s'affiche en bas. « Retour » (ou Échap, ou le geste retour d'Android) rend la fiche telle qu'elle était, avec les boutons de navigation. La petite carte est maintenant fixe : un balayage dessus fait défiler la fiche au lieu de déplacer la carte.
+- Fiche dans les nouveautés (`NEWS_ART.mapfull`).
+
 ## 1.17.3
 - Nouveautés : la version 1.17.2 n'apparaissait pas dans la liste hors de l'appli installée sur iPhone (Safari, Android), sa seule fiche y étant masquée. Elle a maintenant une ligne de correction, visible partout ; la fiche animée reste réservée à l'appli installée.
 
