@@ -1666,7 +1666,7 @@ const Editor = (() => {
 /* ===================== Version ===================== */
 
 // À incrémenter avec VERSION dans sw.js (voir CHANGELOG.md).
-const APP_VERSION = "1.18.1";
+const APP_VERSION = "1.18.2";
 
 async function renderVersion() {
   let cache = "";
@@ -1693,6 +1693,9 @@ const cmpVersion = (a, b) => {
 // `iphone: true` : seulement dans l'appli installée sur iPhone (présentée et listée).
 // `fixes` : corrections et changements sans fiche, en quelques mots (listés, jamais présentés).
 const NEWS = [
+  { v: "1.18.2", date: "18 décembre 2026", fixes: [
+    "Les nouveautés ouvertes depuis Réglages défilent de nouveau.",
+  ] },
   { v: "1.18.1", date: "18 décembre 2026", fixes: [
     "Fiche ouverte : glisser le doigt dessus ne fait plus défiler la liste en dessous.",
   ] },
@@ -2499,9 +2502,11 @@ function scrollsWithin(el, stop) {
   return false;
 }
 document.addEventListener("touchmove", (e) => {
-  const dlg = [...document.querySelectorAll("dialog[open]:not(#editor)")].pop();
-  if (!dlg || !e.cancelable) return;
-  if (!dlg.contains(e.target) || !scrollsWithin(e.target, dlg)) e.preventDefault();
+  if (!e.cancelable || !document.querySelector("dialog[open]:not(#editor)")) return;
+  // La fenêtre touchée, pas la dernière de la page : plusieurs peuvent être ouvertes l'une sur
+  // l'autre (Réglages → Nouveautés → une fiche), et leur ordre dans la page n'est pas celui d'ouverture.
+  const dlg = e.target.closest?.("dialog[open]");
+  if (!dlg || !scrollsWithin(e.target, dlg)) e.preventDefault();
 }, { passive: false });
 
 /* ===================== Retour arrière (Android) ===================== */

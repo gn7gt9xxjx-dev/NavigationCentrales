@@ -647,6 +647,19 @@ try {
   assert.equal(await C.$$eval(".nw-fix", (b) => b.length), await C.evaluate(() => NEWS.reduce((n, e) => n + (e.fixes || []).length, 0)));
   assert.equal(await C.$$eval(".nw-fix .chev", (b) => b.length), 0);
   assert.equal(await C.isVisible('.nw-item:has-text("codes Google")'), true);
+  // Fenêtres l'une sur l'autre (Réglages → Nouveautés) : un glissé fait défiler celle qu'on touche, pas la page
+  const cdp = await C.context().newCDPSession(C);
+  const touchDrag = async (x, y0) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0 }] });
+    for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y0 - i * 20 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await C.waitForTimeout(300);
+  };
+  const pageY = await C.evaluate(() => scrollY);
+  await touchDrag(150, 500);
+  assert.ok(await C.$eval("#newsAll .sheet-body", (b) => b.scrollTop) > 0);
+  assert.equal(await C.evaluate(() => scrollY), pageY);
+  await C.$eval("#newsAll .sheet-body", (b) => { b.scrollTop = 0; });
   await C.click('.nw-item:has-text("Balayer une centrale récente")'); await C.waitForTimeout(300);
   assert.equal(await C.textContent("#newsTitle"), "Balayer une centrale récente");
   assert.equal(await C.textContent("#newsKicker"), "version 1.7.0");
@@ -654,7 +667,7 @@ try {
   assert.equal(await C.isVisible("#news"), false);
   assert.equal(await C.isVisible("#newsAll"), true);
   await C.click("#newsAllClose"); await C.click("#setClose");
-  ok("réglages → « Nouveautés de chaque version » : toutes les versions, corrections sans flèche, toucher une fonction ouvre l'explication");
+  ok("réglages → « Nouveautés de chaque version » : toutes les versions, corrections sans flèche, la liste défile au doigt, toucher une fonction ouvre l'explication");
 
   // Code d'édition saisi plus tard : fiches d'édition présentées une fois, à la première validation
   await C.click("#openSettings");
