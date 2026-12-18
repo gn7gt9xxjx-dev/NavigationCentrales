@@ -2,6 +2,9 @@
 
 Le numéro est visible dans Réglages → À propos. Il faut l'incrémenter (avec `VERSION` dans `sw.js`) à chaque modification de fichier servi.
 
+## 1.18.1
+- **Fiche ouverte, la liste ne bouge plus dessous** (iPhone) : un glissé sur une partie de la fenêtre qui ne défile pas (la petite carte, devenue fixe en 1.18.0, le titre…) faisait défiler la liste derrière. Tant qu'une fenêtre est ouverte (sauf l'écran d'ajout), un glissé ne fait défiler que la zone de la fenêtre qui peut défiler (`touchmove` empêché ailleurs, `scrollsWithin`), et la page est bloquée en CSS (`html:has(dialog[open]:not(#editor)) { overflow: hidden }`). Vaut pour toutes les fenêtres (fiche, Réglages, Légende, Nouveautés…).
+
 ## 1.18.0
 - **Petite carte de la fiche en plein écran** : la toucher (bouton dans son coin) l'agrandit à tout l'écran. On s'y déplace, on zoome, on passe de Plan à Satellite (pour cette fiche seulement : le réglage de la petite carte ne change pas) ; un bouton recentre sur la centrale, son nom s'affiche en bas. « Retour » (ou Échap, ou le geste retour d'Android) rend la fiche telle qu'elle était, avec les boutons de navigation. La petite carte est maintenant fixe : un balayage dessus fait défiler la fiche au lieu de déplacer la carte.
 - Fiche dans les nouveautés (`NEWS_ART.mapfull`).

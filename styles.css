@@ -55,6 +55,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+/* Fenêtre ouverte (sauf l'écran d'ajout) : la liste dessous ne défile pas (voir aussi app.js, touchmove) */
+html:has(dialog[open]:not(#editor)) { overflow: hidden; }
 body {
   font-family: var(--font);
   font-weight: 500;
@@ -201,6 +203,7 @@ mark { background: none; color: var(--sign); }
   border: 0; padding: 0;
   background: transparent; color: var(--ink);
 }
+.sheet { overscroll-behavior: contain; }
 .sheet::backdrop { background: var(--backdrop); }
 .sheet-body {
   background: var(--surface);

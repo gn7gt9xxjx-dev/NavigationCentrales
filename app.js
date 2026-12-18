@@ -1666,7 +1666,7 @@ const Editor = (() => {
 /* ===================== Version ===================== */
 
 // À incrémenter avec VERSION dans sw.js (voir CHANGELOG.md).
-const APP_VERSION = "1.18.0";
+const APP_VERSION = "1.18.1";
 
 async function renderVersion() {
   let cache = "";
@@ -1693,6 +1693,9 @@ const cmpVersion = (a, b) => {
 // `iphone: true` : seulement dans l'appli installée sur iPhone (présentée et listée).
 // `fixes` : corrections et changements sans fiche, en quelques mots (listés, jamais présentés).
 const NEWS = [
+  { v: "1.18.1", date: "18 décembre 2026", fixes: [
+    "Fiche ouverte : glisser le doigt dessus ne fait plus défiler la liste en dessous.",
+  ] },
   { v: "1.18.0", date: "18 décembre 2026", items: [
     { art: "mapfull", title: "La petite carte en plein écran",
       text: "Agrandissez la carte de la fiche pour voir les abords de la centrale, en plan ou en satellite.",
@@ -2479,6 +2482,27 @@ $("#installNo").addEventListener("click", () => {
 });
 $("#installHelpClose").addEventListener("click", () => $("#installHelp").close());
 $("#installHelp").addEventListener("click", (e) => { if (e.target === $("#installHelp")) $("#installHelp").close(); });
+
+/* ===================== Fenêtre ouverte : la page dessous ne bouge pas ===================== */
+
+// iPhone : un glissé sur une partie de la fiche qui ne défile pas (la petite carte, le titre…)
+// faisait défiler la liste dessous. Tant qu'une fenêtre est ouverte (sauf l'écran d'ajout, qui
+// remplace la liste), un glissé ne fait défiler que la zone de la fenêtre qui peut défiler ;
+// sinon il ne fait rien. La page est aussi bloquée en CSS (`html:has(dialog[open]…)`).
+// Les gestes de l'appli (balayages, carte en plein écran) passent par les événements pointer : pas touchés.
+function scrollsWithin(el, stop) {
+  for (; el && el !== stop.parentElement; el = el.parentElement) {
+    const st = getComputedStyle(el);
+    if (/auto|scroll/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+    if (/auto|scroll/.test(st.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+  }
+  return false;
+}
+document.addEventListener("touchmove", (e) => {
+  const dlg = [...document.querySelectorAll("dialog[open]:not(#editor)")].pop();
+  if (!dlg || !e.cancelable) return;
+  if (!dlg.contains(e.target) || !scrollsWithin(e.target, dlg)) e.preventDefault();
+}, { passive: false });
 
 /* ===================== Retour arrière (Android) ===================== */
 
